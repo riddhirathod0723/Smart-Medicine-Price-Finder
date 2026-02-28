@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicine Price Comparison</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+        }
+        .card {
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .cheapest {
+            border: 3px solid #00ff99;
+            box-shadow: 0 0 20px #00ff99;
+            background-color: #0f2f1f;
+
+        }
+        #loading {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">💊 Medicine Price Comparison</h2>
+
+    <form method="POST" onsubmit="showLoading()">
+        <div class="input-group mb-3">
+            <input type="text" name="medicine" class="form-control" placeholder="Enter medicine name" required>
+            <button class="btn btn-success">Search</button>
+        </div>
+    </form>
+
+    <!-- Loading Spinner -->
+    <div class="text-center" id="loading">
+        <div class="spinner-border text-success" role="status"></div>
+        <p>Checking prices... Please wait</p>
+    </div>
+
+    {% if results %}
+    <div class="row mt-4">
+        {% for row in results %}
+        <div class="col-md-4">
+            <div class="card p-3 text-center {% if row.price == cheapest %}cheapest{% endif %}">
+                <h5>{{ row.pharmacy }}</h5>
+                <h3 class="fw-bold text-light">
+                    {% if row.price %}
+                        ₹ {{ row.price }}
+                    {% else %}
+                        <span class="text-danger">Not Available</span>
+                    {% endif %}
+                </h3>
+                <a href="{{ row.link }}" target="_blank" class="btn btn-outline-light btn-sm mt-2">Visit Site</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Graph -->
+    <div class="mt-5">
+        <canvas id="priceChart"></canvas>
+    </div>
+
+    <script>
+        const labels = [
+            {% for row in results %}
+                "{{ row.pharmacy }}",
+            {% endfor %}
+        ];
+
+        const prices = [
+            {% for row in results %}
+                {{ row.price if row.price else 0 }},
+            {% endfor %}
+        ];
+
+        new Chart(document.getElementById('priceChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Price Comparison',
+                    data: prices,
+                    backgroundColor: ['#0d6efd', '#198754', '#ffc107']
+                }]
+            }
+        });
+    </script>
+    {% endif %}
+
+</div>
+
+<script>
+function showLoading(){
+    document.getElementById("loading").style.display = "block";
+}
+</script>
+
+</body>
+</html>
